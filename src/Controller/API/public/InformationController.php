@@ -6,6 +6,7 @@ use App\Entity\Information;
 use App\Entity\User;
 use App\Security\Voter\InformationVoter;
 use Doctrine\ORM\EntityManagerInterface;
+use LongitudeOne\Spatial\PHP\Types\Geography\Point;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -15,6 +16,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 use Symfony\Component\Serializer\SerializerInterface;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 #[Route('/api/public/information')]
 #[IsGranted("IS_AUTHENTICATED_FULLY")]
@@ -30,13 +32,21 @@ final class InformationController extends AbstractController
             "json", ["groups" => "information.post"]
         )]
         Information $information,
+        Request $request,
     ): JsonResponse {
         
     /** @var User $currentUser */
         $currentUser = $this->getUser();
+        
+        $payload = json_decode($request->getContent(), true);
+        $posLat = $payload["lat"];
+        $posLon = $payload["lon"];
 
+        $point = new Point($posLon, $posLat);
+        $point->setSrid(4326);
+
+        $information->setCoordonne($point);
         $information->setUser($currentUser);
-        $information->setAdress("");
         
         $this->em->persist($information);
         $this->em->flush();

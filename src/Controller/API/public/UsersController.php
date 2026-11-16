@@ -21,6 +21,8 @@ use libphonenumber\PhoneNumberUtil;
 use Liip\ImagineBundle\Imagine\Cache\CacheManager;
 use LongitudeOne\Spatial\PHP\Types\Geography\Point;
 use App\DTO\Users\NearUserDTO;
+use App\Repository\WorkRepository;
+use App\Repository\WorkTasksRepository;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -34,10 +36,35 @@ final class UsersController extends AbstractController
     public function __construct(private readonly CacheManager $cache) {}
 
     #[Route('/api/public/user/{id}', name: 'api_users_show', methods: ['GET'])]
-    public function index(User $user): JsonResponse
+    public function index(User $user, WorkRepository $workRepository): JsonResponse
     {
         $user->getAvatar() ? $user->setAvatar($this->cache->getBrowserPath("/media/avatar/" . $user->getAvatar(), "avatar")) : null;
-        return $this->json($user, 200, [], [
+
+        $works = $workRepository->findBy(["provider" => $user->getProfil(), "status" => "loaded"]);
+
+        $tasks = [];
+        if(count($works) > 0) {
+            foreach($works as $work) {
+                $estimatedAt = $work->getEstimatedAt();
+                $beginAt = $work->getBeginAt() ?? $work->getCreatedAt();
+                $dayPassed = $work->getBeginAt() ? $work->getBeginAt()->diff(new DateTimeImmutable())->days : $work->getCreatedAt()->diff(new DateTimeImmutable())->days;
+                $totalDay = $work->getBeginAt() ? $work->getBeginAt()->diff($estimatedAt)->days : $work->getCreatedAt()->diff($estimatedAt)->days;
+                $daysOver = $totalDay - $dayPassed < 0 ? $dayPassed - $totalDay : null;
+                $task = [
+                    "estimated_at" => $estimatedAt,
+                    "begin_at" => $beginAt,
+                    "days_passed" => $dayPassed,
+                    "total_day" => $totalDay,
+                    "days_overs" => $daysOver
+                ];
+                $tasks[] = $task;
+            }
+        }
+
+        return $this->json([
+            "user" => $user,
+            "tasks" => $tasks
+        ], 200, [], [
             "groups" => ["user.show"]
         ]);
     }

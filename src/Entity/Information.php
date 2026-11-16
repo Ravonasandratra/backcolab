@@ -8,6 +8,7 @@ use LongitudeOne\Spatial\PHP\Types\SpatialInterface;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Constraints\NotBlank;
 
 #[ORM\Entity(repositoryClass: InformationRepository::class)]
 class Information
@@ -60,6 +61,7 @@ class Information
     private ?User $user = null;
 
     #[ORM\Column(type: 'point', nullable: false, index: true)]
+    #[Groups(["user.show"])]
     private ?SpatialInterface $coordonne = null;
 
     public function getId(): ?int

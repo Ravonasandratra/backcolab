@@ -33,7 +33,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    #[Groups(["user.show", "user.listing", "user.profil"])]
+    #[Groups(["user.show", "user.listing", "user.profil", "work.show"])]
     private ?int $id = null;
 
     #[ORM\Column(length: 180)]
@@ -58,12 +58,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(length: 255)]
     #[Assert\Length(min: 3)]
-    #[Groups(["user.show", "user.listing", "user.postable","user.profil"])]
+    #[Groups(["user.show", "user.listing", "user.postable","user.profil", "work.show"])]
     private ?string $firstname = null;
 
     #[ORM\Column(length: 255)]
     #[Assert\Length(min: 3)]
-    #[Groups(["user.show", "user.listing", "user.postable","user.profil"])]
+    #[Groups(["user.show", "user.listing", "user.postable","user.profil", "work.show"])]
     private ?string $lastname = null;
 
     #[ORM\Column(length: 255, nullable: true)]
@@ -97,6 +97,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(nullable: true)]
     #[Groups(["user.postable"])]
     private ?bool $isDemanded = null;
+
+    #[ORM\OneToOne(targetEntity: Profil::class, mappedBy: "user")]
+    private ?Profil $profil = null;
 
 
     /**
@@ -479,6 +482,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->isDemanded = $isDemanded;
 
         return $this;
+    }
+
+    public function getProfil(): ?Profil {
+        return $this->profil;
     }
 
 }

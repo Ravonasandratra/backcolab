@@ -29,7 +29,6 @@ final class SkillController extends AbstractController
         $user = $this->getUser();
         $payload = json_decode($request->getContent(), true) ?? [];
 
-        // Récupération de 'skills' (peut être une chaîne JSON encodée ou un tableau)
         $rawSkills = $payload['skills'] ?? [];
         if (is_string($rawSkills)) {
             $skillsList = json_decode($rawSkills, true) ?? [];

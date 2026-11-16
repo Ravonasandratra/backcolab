@@ -16,20 +16,28 @@ class WorkRepository extends ServiceEntityRepository
         parent::__construct($registry, Work::class);
     }
 
-//    /**
-//     * @return Work[] Returns an array of Work objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('w')
-//            ->andWhere('w.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('w.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+    public function fetchMyWorks(int $id): array 
+    {
+        return $this->createQueryBuilder("w")
+        ->select("w.id", "w.title", "w.status", "w.validForClientAt")
+        ->join("w.client", "pc")
+        ->join("w.provider", "pp")
+        ->join("pc.user", "uc")
+        ->join("pp.user", "up")
+        ->addSelect(
+            "uc.id as clientId",
+            "uc.lastname as clientLastname", 
+            "uc.firstname as clientFirstname", 
+            "up.id as providerId",
+            "up.lastname as providerLastname", 
+            "up.firstname as providerFirstname"
+            )
+        ->where("pc.id = :id")
+        ->orWhere("pp.id = :id")
+        ->setParameter("id", $id)
+        ->getQuery()
+        ->getResult();
+    }
 
 //    public function findOneBySomeField($value): ?Work
 //    {
