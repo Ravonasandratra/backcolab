@@ -1,0 +1,7 @@
+dh_auditor:
+    enabled: true
+    providers:
+        doctrine:
+            table_suffix: "_audit"
+            entities:
+                App\Entity\NormeIso: ~

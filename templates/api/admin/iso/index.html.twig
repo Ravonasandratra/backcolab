@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}NormeIso index{% endblock %}
+
+{% block body %}
+    <h1>NormeIso index</h1>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Reference</th>
+                <th>Intitule</th>
+                <th>Status</th>
+                <th>FormedAt</th>
+                <th>InitAuditAt</th>
+                <th>ExpiredAt</th>
+                <th>PlannedCertificationAt</th>
+                <th>Organisme</th>
+                <th>CreatedAt</th>
+                <th>UpdatedAt</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for norme_iso in norme_isos %}
+            <tr>
+                <td>{{ norme_iso.id }}</td>
+                <td>{{ norme_iso.reference }}</td>
+                <td>{{ norme_iso.intitule }}</td>
+                <td>{{ norme_iso.status }}</td>
+                <td>{{ norme_iso.formedAt ? norme_iso.formedAt|date('Y-m-d H:i:s') : '' }}</td>
+                <td>{{ norme_iso.initAuditAt ? norme_iso.initAuditAt|date('Y-m-d H:i:s') : '' }}</td>
+                <td>{{ norme_iso.expiredAt ? norme_iso.expiredAt|date('Y-m-d H:i:s') : '' }}</td>
+                <td>{{ norme_iso.plannedCertificationAt ? norme_iso.plannedCertificationAt|date('Y-m-d H:i:s') : '' }}</td>
+                <td>{{ norme_iso.organisme }}</td>
+                <td>{{ norme_iso.createdAt ? norme_iso.createdAt|date('Y-m-d H:i:s') : '' }}</td>
+                <td>{{ norme_iso.updatedAt ? norme_iso.updatedAt|date('Y-m-d H:i:s') : '' }}</td>
+                <td>
+                    <a href="{{ path('app_a_p_i_admin_iso_show', {'id': norme_iso.id}) }}">show</a>
+                    <a href="{{ path('app_a_p_i_admin_iso_edit', {'id': norme_iso.id}) }}">edit</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="12">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_a_p_i_admin_iso_new') }}">Create new</a>
+{% endblock %}

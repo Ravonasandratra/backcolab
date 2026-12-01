@@ -13,35 +13,36 @@ class Formations
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[ORM\Column]
-    #[Groups(["user.show"])]
+    #[ORM\Column(type: Types::BIGINT)]
+    #[Groups(["user.show", "formation.show"])]
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
-    #[Groups(["user.show", "formation.post"])]
+    #[Groups(["user.show", "formation.postable"])]
     #[Assert\NotBlank()]
     private ?string $title = null;
 
-    #[ORM\ManyToOne(inversedBy: 'date')]
-    private ?User $user = null;
+    #[ORM\ManyToOne(inversedBy: 'formations')]
+    private ?Profil $profil = null;
 
     #[ORM\Column(length: 255)]
-    #[Groups(["user.show", "formation.post"])]
+    #[Groups(["user.show", "formation.postable"])]
     #[Assert\NotBlank()]
     private ?string $school = null;
 
     #[ORM\Column]
-    #[Groups(["user.show", "formation.post"])]
+    #[Groups(["user.show", "formation.postable"])]
     #[Assert\NotBlank()]
     #[Assert\Positive()]
     private ?int $begin = null;
 
     #[ORM\Column(nullable: true)]
-    #[Groups(["user.show", "formation.post"])]
+    #[Groups(["user.show", "formation.postable"])]
     private ?int $end = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
-    #[Groups(["user.show", "formation.post"])]
+    #[Groups(["user.show", "formation.postable"])]
+    #[Assert\NotBlank()]
     private ?string $description = null;
 
     public function getId(): ?int
@@ -61,14 +62,14 @@ class Formations
         return $this;
     }
 
-    public function getUser(): ?User
+    public function getProfil(): ?Profil
     {
-        return $this->user;
+        return $this->profil;
     }
 
-    public function setUser(?User $user): static
+    public function setProfil(?Profil $profil): static
     {
-        $this->user = $user;
+        $this->profil = $profil;
 
         return $this;
     }

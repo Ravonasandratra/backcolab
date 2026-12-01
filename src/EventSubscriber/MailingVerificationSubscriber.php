@@ -23,7 +23,6 @@ class MailingVerificationSubscriber implements EventSubscriberInterface
             ->from("support@colab.com")
             ->subject("Email de confirmation")
             ->text("votre code de confirmation est " . $data["code"] . " ne partage jamais cette code!");
-
         $this->mailer->send($email);
     }
 

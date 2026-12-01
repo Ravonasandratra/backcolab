@@ -68,7 +68,7 @@ final class WorkController extends AbstractController
          * @var User $currentUser
          */
         $currentUser = $this->getUser();
-        $id = $currentUser->getId();
+        $id = $currentUser->getProfil()->getId();
         $work = $workRepository->fetchMyWorks($id);
         return $this->json(["works" => $work], 200);
     }

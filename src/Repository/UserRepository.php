@@ -36,64 +36,75 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
     }
 
     
-    public function listingUserWhithFilter(
-        ?string $domain = null,
-        ?string $category = null,
-        ?string $subCategory = null,
-        ?int $page = 1,
-        ?int $lim = 2,
-        ?int $currentUser = null,
-        ?string $search = null,
+   public function listingUserWhithFilter(
+    ?string $domain = null,
+    ?string $category = null,
+    ?string $subCategory = null,
+    ?int $page = 1,
+    ?int $lim = 10,
+    ?int $currentUser = null,
+    ?string $search = null,
     ): Paginator {
+
+        $page = max(1, $page ?? 1);
+        $lim = max(1, $lim ?? 20);
+
         $query = $this->createQueryBuilder('u');
 
-        if ($currentUser) {
+        // Exclure l'utilisateur connecté
+        if ($currentUser !== null) {
             $query->andWhere('u.id != :userId')
                 ->setParameter('userId', $currentUser);
         }
 
-        $query->join('u.subCategories', 'sc')
-            ->addSelect('sc');
+        // Récupérer le profil et ses sous-catégories
+        $query->leftJoin('u.profil', 'p')
+            ->leftJoin('p.subCategories', 'sc')
+            ->addSelect('p','sc');
 
-        if ($domain) {
-            $query->join('sc.category', 'cat')
-                ->join('cat.domain', 'dom')
-                ->andWhere('dom.name = :domaine')
-                ->setParameter('domaine', $domain);
+        // Jointure category uniquement si nécessaire
+        if ($domain !== null || $category !== null) {
+            $query->leftJoin('sc.category', 'cat');
         }
 
-        if ($category) {
-            $query->join('sc.category', 'cat')
-                ->andWhere('cat.name = :category')
+        // Filtrer par domaine
+        if ($domain !== null && $domain !== '') {
+            $query->leftJoin('cat.domain', 'dom')
+                ->andWhere('dom.name = :domain')
+                ->setParameter('domain', $domain);
+        }
+
+        // Filtrer par catégorie
+        if ($category !== null && $category !== '') {
+            $query->andWhere('cat.name = :category')
                 ->setParameter('category', $category);
         }
 
-        if ($subCategory) {
-            $query->andWhere('sc.name = :subcategory')
-                ->setParameter('subcategory', $subCategory);
+        // Filtrer par sous-catégorie
+        if ($subCategory !== null && $subCategory !== '') {
+            $query->andWhere('sc.name = :subCategory')
+                ->setParameter('subCategory', $subCategory);
         }
 
-        // Recherche par nom ou prénom
+        // Recherche par nom et prénom
         if ($search !== null && trim($search) !== '') {
+
             $search = mb_strtolower(trim($search));
 
             $query->andWhere(
                 "(
-                    LOWER(CONCAT(u.lastname, CONCAT(' ', u.firstname)))
-                        LIKE :search
+                    LOWER(CONCAT(u.lastname, CONCAT(' ', u.firstname))) LIKE :search
                     OR
-                    LOWER(CONCAT(u.firstname, CONCAT(' ', u.lastname)))
-                        LIKE :search
+                    LOWER(CONCAT(u.firstname, CONCAT(' ', u.lastname))) LIKE :search
                 )"
-            )
-            ->setParameter('search', '%' . $search . '%');
+            )->setParameter('search', '%' . $search . '%');
         }
-
 
         $query->orderBy('u.id', 'ASC')
             ->setFirstResult(($page - 1) * $lim)
-            ->setMaxResults($lim)
-            ->setHint(Paginator::HINT_ENABLE_DISTINCT, true);
+            ->setMaxResults($lim);
+
+        $query->setHint(Paginator::HINT_ENABLE_DISTINCT, true);
 
         return new Paginator($query->getQuery());
     }
@@ -119,36 +130,36 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         int $limit = 10
     ): Paginator {
 
-    $wkt = sprintf(
-            "POINT(%F %F)",
-            $position->getX(),
-            $position->getY()
-        );
+        $wkt = sprintf(
+                "POINT(%F %F)",
+                $position->getX(),
+                $position->getY()
+            );
 
-    $query = $this->createQueryBuilder("u")
-    ->select("u")
-    ->innerJoin("u.information", "i")
-    ->addSelect("i.coordonne coord")
-    ->addSelect(
-        "MIN(
-                ST_Distance_Sphere(
-                    i.coordonne,
-                    ST_GeomFromText(:position)
-                )
-            ) AS distance"
-        )
-    ->groupBy("u.id","i.id", "coord")
-    ->having("distance <= :radius")
-    ->orderBy("distance", "ASC")
-    ->setParameter("position", $wkt)
-    ->setParameter("radius", $radius)
-    ->setFirstResult(($page - 1) * $limit)
-    ->setMaxResults($limit)
-    ->setHint(Paginator::HINT_ENABLE_DISTINCT, true);
-    
+        $query = $this->createQueryBuilder("u")
+        ->join("u.profil", "p")
+        ->innerJoin("p.information", "i")
+        ->addSelect("i.coordonne coord")
+        ->addSelect(
+            "MIN(
+                    ST_Distance_Sphere(
+                        i.coordonne,
+                        ST_GeomFromText(:position)
+                    )
+                ) AS distance"
+            )
+        ->groupBy("u.id","i.id", "coord")
+        ->having("distance <= :radius")
+        ->orderBy("distance", "ASC")
+        ->setParameter("position", $wkt)
+        ->setParameter("radius", $radius)
+        ->setFirstResult(($page - 1) * $limit)
+        ->setMaxResults($limit)
+        ->setHint(Paginator::HINT_ENABLE_DISTINCT, true);
+        
 
-    return new Paginator($query, fetchJoinCollection: true)
-        ->setUseOutputWalkers(true)
-    ;
-}
+        return new Paginator($query, fetchJoinCollection: true)
+            ->setUseOutputWalkers(true)
+        ;
+    }
 }

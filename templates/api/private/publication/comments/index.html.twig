@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}PublicationComments index{% endblock %}
+
+{% block body %}
+    <h1>PublicationComments index</h1>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Content</th>
+                <th>LikeCount</th>
+                <th>ReplyCount</th>
+                <th>CreatedAt</th>
+                <th>UpdatedAt</th>
+                <th>DeletedAt</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for publication_comment in publication_comments %}
+            <tr>
+                <td>{{ publication_comment.id }}</td>
+                <td>{{ publication_comment.content }}</td>
+                <td>{{ publication_comment.likeCount }}</td>
+                <td>{{ publication_comment.replyCount }}</td>
+                <td>{{ publication_comment.createdAt ? publication_comment.createdAt|date('Y-m-d H:i:s') : '' }}</td>
+                <td>{{ publication_comment.updatedAt ? publication_comment.updatedAt|date('Y-m-d H:i:s') : '' }}</td>
+                <td>{{ publication_comment.deletedAt ? publication_comment.deletedAt|date('Y-m-d H:i:s') : '' }}</td>
+                <td>
+                    <a href="{{ path('app_a_p_i_private_publication_comments_show', {'id': publication_comment.id}) }}">show</a>
+                    <a href="{{ path('app_a_p_i_private_publication_comments_edit', {'id': publication_comment.id}) }}">edit</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="8">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_a_p_i_private_publication_comments_new') }}">Create new</a>
+{% endblock %}

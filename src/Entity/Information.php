@@ -8,14 +8,13 @@ use LongitudeOne\Spatial\PHP\Types\SpatialInterface;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
-use Symfony\Component\Validator\Constraints\NotBlank;
 
 #[ORM\Entity(repositoryClass: InformationRepository::class)]
 class Information
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[ORM\Column]
+    #[ORM\Column(type: Types::BIGINT)]
     #[Groups(["user.show"])]
     private ?int $id = null;
 
@@ -58,7 +57,7 @@ class Information
     private ?string $exception = null;
 
     #[ORM\ManyToOne(inversedBy: 'information')]
-    private ?User $user = null;
+    private ?Profil $profil = null;
 
     #[ORM\Column(type: 'point', nullable: false, index: true)]
     #[Groups(["user.show"])]
@@ -165,14 +164,14 @@ class Information
         return $this;
     }
 
-    public function getUser(): ?User
+    public function getProfil(): ?Profil
     {
-        return $this->user;
+        return $this->profil;
     }
 
-    public function setUser(?User $user): static
+    public function setProfil(?Profil $profil): static
     {
-        $this->user = $user;
+        $this->profil = $profil;
 
         return $this;
     }

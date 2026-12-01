@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit PublicationMedia{% endblock %}
+
+{% block body %}
+    <h1>Edit PublicationMedia</h1>
+
+    {{ include('api/private/publication/media/_form.html.twig', {'button_label': 'Update'}) }}
+
+    <a href="{{ path('app_a_p_i_private_publication_media_index') }}">back to list</a>
+
+    {{ include('api/private/publication/media/_delete_form.html.twig') }}
+{% endblock %}

@@ -9,13 +9,11 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 
 final class FormationsVoter extends Voter
 {
-    public const EDIT = 'POST_EDIT';
-    public const VIEW = 'POST_VIEW';
-    public const DELETE = "POST_DELETE";
+    public const ACTION = 'POST_ACTION';
 
     protected function supports(string $attribute, mixed $subject): bool
     {
-        return in_array($attribute, [self::EDIT, self::VIEW, self::DELETE])
+        return in_array($attribute, [self::ACTION])
             && $subject instanceof \App\Entity\Formations;
     }
 
@@ -31,16 +29,8 @@ final class FormationsVoter extends Voter
         }
 
         switch ($attribute) {
-            case self::EDIT:
-                return $user->getId() === $subject->getUser()->getId();
-                break;
-
-            case self::VIEW:
-                return $user->getId() === $subject->getUser()->getId();
-                break;
-            
-            case self::DELETE:
-                return $user->getId() === $subject->getUser()->getId();
+            case self::ACTION:
+                return $user->getProfil() === $subject->getProfil();
                 break;
         }
 

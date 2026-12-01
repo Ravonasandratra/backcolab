@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}PublicationMedia{% endblock %}
+
+{% block body %}
+    <h1>PublicationMedia</h1>
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ publication_media.id }}</td>
+            </tr>
+            <tr>
+                <th>Type</th>
+                <td>{{ publication_media.type }}</td>
+            </tr>
+            <tr>
+                <th>Path</th>
+                <td>{{ publication_media.path }}</td>
+            </tr>
+            <tr>
+                <th>CreatedAt</th>
+                <td>{{ publication_media.createdAt ? publication_media.createdAt|date('Y-m-d H:i:s') : '' }}</td>
+            </tr>
+            <tr>
+                <th>Position</th>
+                <td>{{ publication_media.position }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_a_p_i_private_publication_media_index') }}">back to list</a>
+
+    <a href="{{ path('app_a_p_i_private_publication_media_edit', {'id': publication_media.id}) }}">edit</a>
+
+    {{ include('api/private/publication/media/_delete_form.html.twig') }}
+{% endblock %}

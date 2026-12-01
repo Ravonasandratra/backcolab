@@ -9,6 +9,7 @@ use App\Entity\Skill;
 use App\Entity\User;
 use App\Repository\CategoryRepository;
 use App\Repository\InformationRepository;
+use App\Repository\ProfilRepository;
 use App\Repository\SubCategoryRepository;
 use App\Repository\UserRepository;
 use App\Service\ServiceGeneretOtp;
@@ -28,7 +29,7 @@ final class DataBaseTestController extends AbstractController
   
     
 
-//    #[Route('/test/users', name: 'app_test_data_base_test')]
+   #[Route('/test/users', name: 'app_test_data_base_test')]
     public function index(SerializerInterface $serializer, EntityManagerInterface $entityManager): Response
     {
 
@@ -138,6 +139,8 @@ final class DataBaseTestController extends AbstractController
 TEXT;
         $users = json_decode($users_data, true);
         foreach ($users as $user) {
+            $user["phone"] = "26134903".random_int(1000,9999);
+            $user["level"] = random_int(1,5);
             $entityManager->persist($serializer->deserialize(json_encode($user), User::class, 'json'));
             $entityManager->flush();
         }
@@ -148,8 +151,8 @@ TEXT;
     }
 
 
-//    #[Route("/test/info", name: "test_info")]
-    public function information(UserRepository $userRip,
+  //  #[Route("/test/info", name: "test_info")]
+    public function information(ProfilRepository $profilRepository,
                                 SerializerInterface $serializer,
                                 EntityManagerInterface $entityManager): Response
     {
@@ -379,20 +382,26 @@ TEXT;
 TEXT;
         $infos = json_decode($info_data, true);
 
-        $users = $userRip->findAll();
-        foreach ($users as $user) {
-            $info = $serializer->deserialize(json_encode($infos[random_int(0, count($infos)-1)]), Information::class, 'json');
-            $user->addInformation($info);
-            $entityManager->persist($info);
-            $entityManager->flush();
+        $profils = $profilRepository->findAll();
+        foreach ($profils as $profil) {
+          $posLat = -rand(188792, 189760)/10000;
+          $posLon = rand(474973, 475079)/10000;
+          $point = new Point($posLon, $posLat);
+          $point->setSrid(4326);
+          $tempInfo = $infos[random_int(0, count($infos)-1)];
+          $info = $serializer->deserialize(json_encode($tempInfo), Information::class, 'json');
+          $info->setCoordonne($point);
+          $profil->addInformation($info);
+          $entityManager->persist($info);
+          $entityManager->flush();
         }
 
         return $this->render('test/data_base_test/index.html.twig', [
             'controller_name' => 'Test/DataBaseTestController',
         ]);
     }
-    //#[Route('/test/experience', name: 'test_experience')]
-    public function exper(UserRepository $users,
+    // #[Route('/test/experience', name: 'test_exp')]
+    public function exper(ProfilRepository $users,
                           SerializerInterface $serializer,
                           EntityManagerInterface $entityManager): Response
     {
@@ -557,8 +566,8 @@ TEXT;
         ]);
     }
 
-    #[Route('/test/comp', name: 'test_experience')]
-    public function comp(UserRepository $users,
+    // #[Route('/test/comp', name: 'test_experience')]
+    public function comp(ProfilRepository $users,
                           SerializerInterface $serializer,
                           EntityManagerInterface $entityManager): Response
     {
@@ -587,8 +596,8 @@ TEXT;
         ]);
     }
 
-    //#[Route('/test/subcat', name: 'test_subcat')]
-    public function subcat(UserRepository $users,
+    // #[Route('/test/subcat', name: 'test_subcatcat')]
+    public function subcat(ProfilRepository $users,
                           SubCategoryRepository $subcategory,
                           CategoryRepository $categoryRepository,
                           EntityManagerInterface $entityManager): Response
@@ -623,39 +632,36 @@ TEXT;
         ]);
     }
 
-//    #[Route('/test/avatar', name: 'test_subcat')]
+  //  #[Route('/test/avatar', name: 'test_subcatcc')]
     public function avatar(UserRepository $users, EntityManagerInterface $entityManager, CacheManager $cache): Response
     {
       $avatar = ["Laurent.jpg", "jean.jpg", "mamy.jpg", "marc.jpg", "marie.jpg","michel.jpg", "miora.jpg", "tantely.jpg]"];
-
-      $cache->getBrowserPath("/media/avatar/jean.jpg", "avatar");
-      dd($cache);
       
-      /*foreach ($users->findAll() as $user) {
+      foreach ($users->findAll() as $user) {
         $user->setAvatar($avatar[random_int(0, 6)]);
         $entityManager->persist($user);
         $entityManager->flush();
-      }*/
+      }
 
       return $this->render('test/data_base_test/index.html.twig', [
             'controller_name' => 'Test/DataBaseTestController',
         ]);
     }
 
-    #[Route('/test/profil', name: 'test_subcat')]
-    public function profil(UserRepository $users, EntityManagerInterface $em, ServiceGeneretOtp $service): Response
+    // #[Route('/test/profil', name: 'test_profil', methods: ["GET"])]
+    public function profil(UserRepository $users, EntityManagerInterface $em): Response
     {
 
-    $secret = $service->generateSecret();
-    $code = $service->generateCode($secret);
+      // $secret = $service->generateSecret();
+      // $code = $service->generateCode($secret);
 
-    dd($code,$secret, $service->verifyCode($secret, $code), $service->verifyCode($secret, "524526"));
-      /*foreach ($users->findAll() as $user) {
+    // dd($code,$secret, $service->verifyCode($secret, $code), $service->verifyCode($secret, "524526"));
+      foreach ($users->findAll() as $user) {
         $profil = new Profil();
         $profil->setUser($user);
         $em->persist($profil);
         $em->flush();
-      }*/
+      }
 
       return $this->render('test/data_base_test/index.html.twig', [
             'controller_name' => 'Test/DataBaseTestController',

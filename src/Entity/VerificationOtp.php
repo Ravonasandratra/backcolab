@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Repository\VerificationOtpRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: VerificationOtpRepository::class)]
@@ -10,10 +11,10 @@ class VerificationOtp
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[ORM\Column]
+    #[ORM\Column(type: Types::BIGINT)]
     private ?int $id = null;
 
-    #[ORM\ManyToOne(inversedBy: 'secret')]
+    #[ORM\ManyToOne()]
     private ?Profil $profil = null;
 
     #[ORM\Column(length: 255)]

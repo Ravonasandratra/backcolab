@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}PublicationLikes{% endblock %}
+
+{% block body %}
+    <h1>PublicationLikes</h1>
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ publication_like.id }}</td>
+            </tr>
+            <tr>
+                <th>CreatedAt</th>
+                <td>{{ publication_like.createdAt ? publication_like.createdAt|date('Y-m-d H:i:s') : '' }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_a_p_i_private_publication_likes_index') }}">back to list</a>
+
+    <a href="{{ path('app_a_p_i_private_publication_likes_edit', {'id': publication_like.id}) }}">edit</a>
+
+    {{ include('api/private/publication/likes/_delete_form.html.twig') }}
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}PublicationMedia index{% endblock %}
+
+{% block body %}
+    <h1>PublicationMedia index</h1>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Type</th>
+                <th>Path</th>
+                <th>CreatedAt</th>
+                <th>Position</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for publication_media in publication_media %}
+            <tr>
+                <td>{{ publication_media.id }}</td>
+                <td>{{ publication_media.type }}</td>
+                <td>{{ publication_media.path }}</td>
+                <td>{{ publication_media.createdAt ? publication_media.createdAt|date('Y-m-d H:i:s') : '' }}</td>
+                <td>{{ publication_media.position }}</td>
+                <td>
+                    <a href="{{ path('app_a_p_i_private_publication_media_show', {'id': publication_media.id}) }}">show</a>
+                    <a href="{{ path('app_a_p_i_private_publication_media_edit', {'id': publication_media.id}) }}">edit</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="6">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_a_p_i_private_publication_media_new') }}">Create new</a>
+{% endblock %}

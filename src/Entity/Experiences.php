@@ -13,7 +13,7 @@ class Experiences
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[ORM\Column]
+    #[ORM\Column(type: Types::BIGINT)]
     #[Groups(["user.show"])]
     private ?int $id = null;
 
@@ -42,7 +42,7 @@ class Experiences
     private ?string $description = null;
 
     #[ORM\ManyToOne(inversedBy: 'experiences')]
-    private ?user $user = null;
+    private ?Profil $profil = null;
 
     public function getId(): ?int
     {
@@ -109,14 +109,14 @@ class Experiences
         return $this;
     }
 
-    public function getUser(): ?user
+    public function getProfil(): ?Profil
     {
-        return $this->user;
+        return $this->profil;
     }
 
-    public function setUser(?user $user): static
+    public function setProfil(?Profil $profil): static
     {
-        $this->user = $user;
+        $this->profil = $profil;
 
         return $this;
     }

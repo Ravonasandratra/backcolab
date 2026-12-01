@@ -8,11 +8,11 @@ use Symfony\Component\Validator\Constraints as Assert;
 class NewUserDTO {
 
     #[Assert\NotBlank()]
-    #[Assert\Length(min: 3)]
+    #[Assert\Length(min: 2)]
 	public String $firstname;
 
     #[Assert\NotBlank()]
-    #[Assert\Length(min: 3)]
+    #[Assert\Length(min: 2)]
 	public String $lastname;
 
 

@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Repository\SkillRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -12,7 +13,7 @@ class Skill
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[ORM\Column]
+    #[ORM\Column(type: Types::BIGINT)]
     #[Groups(["user.show"])]
     private ?int $id = null;
 
@@ -26,8 +27,8 @@ class Skill
     #[Groups(["user.show"])]
     private ?int $level = null;
 
-    #[ORM\ManyToOne(inversedBy: 'skills')]
-    private ?User $user = null;
+    #[ORM\ManyToOne(inversedBy: 'skill')]
+    private ?Profil $profil = null;
 
     public function getId(): ?int
     {
@@ -58,14 +59,14 @@ class Skill
         return $this;
     }
 
-    public function getUser(): ?User
+    public function getProfil(): ?Profil
     {
-        return $this->user;
+        return $this->profil;
     }
 
-    public function setUser(?User $user): static
+    public function setProfil(?Profil $profil): static
     {
-        $this->user = $user;
+        $this->profil = $profil;
 
         return $this;
     }

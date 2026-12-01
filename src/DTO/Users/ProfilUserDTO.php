@@ -5,11 +5,11 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 class ProfilUserDTO {
 
-    #[Assert\Length(min: 3)]
+    #[Assert\Length(min: 2)]
     #[Assert\NotBlank()]
     public ?String $firstname;
 
-    #[Assert\Length(min: 3)]
+    #[Assert\Length(min: 2)]
     #[Assert\NotBlank()]
     public ?String $lastname;
 

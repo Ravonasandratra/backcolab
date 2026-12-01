@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}New PublicationLikes{% endblock %}
+
+{% block body %}
+    <h1>Create new PublicationLikes</h1>
+
+    {{ include('api/private/publication/likes/_form.html.twig') }}
+
+    <a href="{{ path('app_a_p_i_private_publication_likes_index') }}">back to list</a>
+{% endblock %}

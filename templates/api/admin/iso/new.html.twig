@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}New NormeIso{% endblock %}
+
+{% block body %}
+    <h1>Create new NormeIso</h1>
+
+    {{ include('api/admin/iso/_form.html.twig') }}
+
+    <a href="{{ path('app_a_p_i_admin_iso_index') }}">back to list</a>
+{% endblock %}

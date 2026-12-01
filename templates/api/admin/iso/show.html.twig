@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}NormeIso{% endblock %}
+
+{% block body %}
+    <h1>NormeIso</h1>
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ norme_iso.id }}</td>
+            </tr>
+            <tr>
+                <th>Reference</th>
+                <td>{{ norme_iso.reference }}</td>
+            </tr>
+            <tr>
+                <th>Intitule</th>
+                <td>{{ norme_iso.intitule }}</td>
+            </tr>
+            <tr>
+                <th>Status</th>
+                <td>{{ norme_iso.status }}</td>
+            </tr>
+            <tr>
+                <th>FormedAt</th>
+                <td>{{ norme_iso.formedAt ? norme_iso.formedAt|date('Y-m-d H:i:s') : '' }}</td>
+            </tr>
+            <tr>
+                <th>InitAuditAt</th>
+                <td>{{ norme_iso.initAuditAt ? norme_iso.initAuditAt|date('Y-m-d H:i:s') : '' }}</td>
+            </tr>
+            <tr>
+                <th>ExpiredAt</th>
+                <td>{{ norme_iso.expiredAt ? norme_iso.expiredAt|date('Y-m-d H:i:s') : '' }}</td>
+            </tr>
+            <tr>
+                <th>PlannedCertificationAt</th>
+                <td>{{ norme_iso.plannedCertificationAt ? norme_iso.plannedCertificationAt|date('Y-m-d H:i:s') : '' }}</td>
+            </tr>
+            <tr>
+                <th>Organisme</th>
+                <td>{{ norme_iso.organisme }}</td>
+            </tr>
+            <tr>
+                <th>CreatedAt</th>
+                <td>{{ norme_iso.createdAt ? norme_iso.createdAt|date('Y-m-d H:i:s') : '' }}</td>
+            </tr>
+            <tr>
+                <th>UpdatedAt</th>
+                <td>{{ norme_iso.updatedAt ? norme_iso.updatedAt|date('Y-m-d H:i:s') : '' }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_a_p_i_admin_iso_index') }}">back to list</a>
+
+    <a href="{{ path('app_a_p_i_admin_iso_edit', {'id': norme_iso.id}) }}">edit</a>
+
+    {{ include('api/admin/iso/_delete_form.html.twig') }}
+{% endblock %}

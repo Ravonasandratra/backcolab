@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Repository\TokenPasswordResetRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: TokenPasswordResetRepository::class)]
@@ -10,7 +11,7 @@ class TokenPasswordReset
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[ORM\Column]
+    #[ORM\Column(type: Types::BIGINT)]
     private ?int $id = null;
 
     #[ORM\Column]

@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\SubCategoryRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 
@@ -13,12 +14,12 @@ class SubCategory
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[ORM\Column]
+    #[ORM\Column(type: Types::BIGINT)]
     #[Groups(["subcategory.show"])]
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
-    #[Groups(["user.show", "user.listing","subcategory.show"])]
+    #[Groups(["user.show", "user.listing", "subcategory.show"])]
     private ?string $name = null;
 
     #[ORM\ManyToOne(inversedBy: 'subCategories')]
@@ -26,14 +27,14 @@ class SubCategory
     private ?Category $category = null;
 
     /**
-     * @var Collection<int, User>
+     * @var Collection<int, Profil>
      */
-    #[ORM\ManyToMany(targetEntity: User::class, inversedBy: 'subCategories')]
-    private Collection $user;
+    #[ORM\ManyToMany(targetEntity: Profil::class, inversedBy: 'subCategories')]
+    private Collection $profils;
 
     public function __construct()
     {
-        $this->user = new ArrayCollection();
+        $this->profils = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -66,25 +67,25 @@ class SubCategory
     }
 
     /**
-     * @return Collection<int, User>
+     * @return Collection<int, Profil>
      */
-    public function getUser(): Collection
+    public function getProfils(): Collection
     {
-        return $this->user;
+        return $this->profils;
     }
 
-    public function addUser(User $user): static
+    public function addProfil(Profil $profil): static
     {
-        if (!$this->user->contains($user)) {
-            $this->user->add($user);
+        if (!$this->profils->contains($profil)) {
+            $this->profils->add($profil);
         }
 
         return $this;
     }
 
-    public function removeUser(User $user): static
+    public function removeProfil(Profil $profil): static
     {
-        $this->user->removeElement($user);
+        $this->profils->removeElement($profil);
 
         return $this;
     }

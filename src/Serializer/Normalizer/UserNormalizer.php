@@ -2,7 +2,11 @@
 
 namespace App\Serializer\Normalizer;
 
+use App\DTO\Publication\CommentDTO;
+use App\DTO\Publication\PublicationDTO;
 use App\DTO\Users\NearUserDTO;
+use App\Entity\Publication;
+use App\Entity\PublicationComments;
 use App\Entity\User;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Liip\ImagineBundle\Imagine\Cache\CacheManager;
@@ -50,7 +54,7 @@ class UserNormalizer implements NormalizerInterface
                 $userDTO->lastname = $u->getLastname();
                 $userDTO->avatar = $u->getAvatar() ? $this->cache->getBrowserPath("/media/avatar/" . $u->getAvatar(), "avatar"): null;
                 $userDTO->description = $u->getDescription();
-                $userDTO->subCategories = $u->getSubCategories();
+                $userDTO->subCategories = $u->getProfil()->getSubCategories();
                 $userDTO->coordonne = $obj["coord"];
                 $userDTO->level = $u->getLevel();
                 $userDTO->distance = ceil($obj["distance"]) ?? null;
@@ -61,12 +65,62 @@ class UserNormalizer implements NormalizerInterface
                     $context
                 );
             }
+            if(is_array($obj) && $obj[0] instanceof Publication) {
+                $pub = new PublicationDTO();
+                $p = $obj[0];
+                
+                $medias = $obj[0]->getPublicationMedia();
+
+                $tempsMedia = [];
+                foreach($medias as $media) {
+                    if(str_starts_with($media->getType(), "image/")) {
+                        $media->setPath($this->cache->getBrowserPath("/media/publish/".$media->getPath(), "publication_listing"));
+                    }
+                    else {
+                        $media->setPath("/media/publish". $media->getPath());
+                    }
+                    $media->setPublication(null);
+                    $tempsMedia[] = $media;
+                }
+
+                $pub->id = $p->getId();
+                $pub->content = $p->getContent();
+                $pub->likeCount = $p->getLikeCount();
+                $pub->createdAt = $p->getCreatedAt();
+                $pub->updatedAt = $p->getUpdatedAt();
+                $pub->publicationMedia = $tempsMedia;
+                $pub->userId = $obj["id"];
+                $pub->userFullName = $obj["firstname"] . " " . $obj["lastname"];
+
+                $data[] = $this->normalizer->normalize(
+                    $pub,
+                    $format,
+                    $context
+                );
+            }
+            if(is_array($obj) && $obj[0] instanceof PublicationComments) {
+                $comment = new CommentDTO();
+                $c = $obj[0];
+                $comment->userId = $obj["id"];
+                $comment->userFullName = $obj["firstname"] . " " . $obj["lastname"];
+                $comment->id = $c->getId();
+                $comment->content = $c->getContent();
+                $comment->likeCount = $c->getLikeCount();
+                $comment->parent = $c->getCommentParent();
+                $comment->createdAt = $c->getCreatedAt();
+                $comment->updatedAt = $c->getUpdatedAt();
+                $data[] = $this->normalizer->normalize(
+                    $comment,
+                    $format,
+                    $context
+                );
+            }
         }
 
         return [
             'data' => $data,
-            'total' => count($object),
-            'maxPage' => ceil(count($object) / $context['limit']),
+            'total' => $object->count(),
+            'maxPage' => ceil($object->count() / $context['limit']),
             'currentpage' => $context['currentpage'] ?? 1
         ];
     }

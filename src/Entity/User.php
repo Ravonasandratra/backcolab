@@ -3,11 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\UserRepository;
-use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
-use LongitudeOne\Spatial\PHP\Types\SpatialInterface;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -21,18 +18,9 @@ use Symfony\Component\Validator\Constraints as Assert;
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
 
-    public function __construct()
-    {
-        $this->information = new ArrayCollection();
-        $this->experiences = new ArrayCollection();
-        $this->formation = new ArrayCollection();
-        $this->skills = new ArrayCollection();
-        $this->subCategories = new ArrayCollection();
-    }
-
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[ORM\Column]
+    #[ORM\Column(type: Types::BIGINT)]
     #[Groups(["user.show", "user.listing", "user.profil", "work.show"])]
     private ?int $id = null;
 
@@ -57,27 +45,25 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $password = null;
 
     #[ORM\Column(length: 255)]
-    #[Assert\Length(min: 3)]
-    #[Groups(["user.show", "user.listing", "user.postable","user.profil", "work.show"])]
+    #[Assert\Length(min: 2)]
+    #[Groups(["user.listing", "user.profil", "work.show"])]
     private ?string $firstname = null;
 
     #[ORM\Column(length: 255)]
-    #[Assert\Length(min: 3)]
-    #[Groups(["user.show", "user.listing", "user.postable","user.profil", "work.show"])]
+    #[Assert\Length(min: 2)]
+    #[Groups(["user.listing","user.profil", "work.show"])]
     private ?string $lastname = null;
 
     #[ORM\Column(length: 255, nullable: true)]
-    #[Assert\Image()]
-    #[Groups(["user.show", "user.listing", "user.postable","user.profil"])]
+    #[Groups(["user.listing","user.profil"])]
     private ?string $avatar = null;
 
     #[ORM\Column(length: 255, unique: true)]
-    #[Groups(["user.show", "user.listing", "user.postable"])]
+    #[Groups(["user.listing"])]
     private ?string $phone = null;
 
     #[ORM\Column(type: Types::TEXT)]
-    
-    #[Groups(["user.show", "user.postable"])]
+    #[Groups(["user.show"])]
     #[Assert\Length(min: 5)]
     private ?string $description = null;
 
@@ -88,10 +74,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?int $level = null;
 
     #[ORM\Column(length: 255, nullable: true)]
-    #[Groups(["user.show"])]
+    #[Groups(["user.listing"])]
     private ?string $category = null;
 
      #[ORM\Column(nullable: true)]
+     #[Groups(["user.profil"])]
     private ?bool $isVerified = null;
 
     #[ORM\Column(nullable: true)]
@@ -99,45 +86,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?bool $isDemanded = null;
 
     #[ORM\OneToOne(targetEntity: Profil::class, mappedBy: "user")]
+    #[Groups(["user.show", "user.listing", "user.profil"])]
     private ?Profil $profil = null;
 
-
-    /**
-     * @var Collection<int, Information>
-     */
-    #[ORM\OneToMany(targetEntity: Information::class, mappedBy: 'user')]
-    #[Groups(["user.show"])]
-    private Collection $information;
-
-    /**
-     * @var Collection<int, Experiences>
-     */
-    #[ORM\OneToMany(targetEntity: Experiences::class, mappedBy: 'user')]
-    #[Groups(["user.show"])]
-    private Collection $experiences;
-
-    /**
-     * @var Collection<int, Formations>
-     */
-    #[ORM\OneToMany(targetEntity: Formations::class, mappedBy: 'user')]
-    #[Groups(["user.show"])]
-    private Collection $formation;
-
-    /**
-     * @var Collection<int, Skill>
-     */
-    #[ORM\OneToMany(targetEntity: Skill::class, mappedBy: 'user')]
-    #[Groups(["user.show"])]
-    private Collection $skills;
-
-    /**
-     * @var Collection<int, SubCategory>
-     */
-    #[ORM\ManyToMany(targetEntity: SubCategory::class, mappedBy: 'user')]
-    #[Groups(["user.show", "user.listing"])]
-    private Collection $subCategories;
-
     #[ORM\Column(nullable: true)]
+    #[Groups(["user.show"])]
     private ?bool $isClient = null;
 
 
@@ -273,153 +226,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setDescription(string $description): static
     {
         $this->description = $description;
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, Information>
-     */
-    public function getInformation(): Collection
-    {
-        return $this->information;
-    }
-
-    public function addInformation(Information $information): static
-    {
-        if (!$this->information->contains($information)) {
-            $this->information->add($information);
-            $information->setUser($this);
-        }
-
-        return $this;
-    }
-
-    public function removeInformation(Information $information): static
-    {
-        if ($this->information->removeElement($information)) {
-            // set the owning side to null (unless already changed)
-            if ($information->getUser() === $this) {
-                $information->setUser(null);
-            }
-        }
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, Experiences>
-     */
-    public function getExperiences(): Collection
-    {
-        return $this->experiences;
-    }
-
-    public function addExperience(Experiences $experience): static
-    {
-        if (!$this->experiences->contains($experience)) {
-            $this->experiences->add($experience);
-            $experience->setUser($this);
-        }
-
-        return $this;
-    }
-
-    public function removeExperience(Experiences $experience): static
-    {
-        if ($this->experiences->removeElement($experience)) {
-            // set the owning side to null (unless already changed)
-            if ($experience->getUser() === $this) {
-                $experience->setUser(null);
-            }
-        }
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, Formations>
-     */
-    public function getFormation(): Collection
-    {
-        return $this->formation;
-    }
-
-    public function addFormation(Formations $formation): static
-    {
-        if (!$this->formation->contains($formation)) {
-            $this->formation->add($formation);
-            $formation->setUser($this);
-        }
-
-        return $this;
-    }
-
-    public function removeFormation(Formations $formation): static
-    {
-        if ($this->formation->removeElement($formation)) {
-            // set the owning side to null (unless already changed)
-            if ($formation->getUser() === $this) {
-                $formation->setUser(null);
-            }
-        }
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, Skill>
-     */
-    public function getSkills(): Collection
-    {
-        return $this->skills;
-    }
-
-    public function addSkill(Skill $skill): static
-    {
-        if (!$this->skills->contains($skill)) {
-            $this->skills->add($skill);
-            $skill->setUser($this);
-        }
-
-        return $this;
-    }
-
-    public function removeSkill(Skill $skill): static
-    {
-        if ($this->skills->removeElement($skill)) {
-            // set the owning side to null (unless already changed)
-            if ($skill->getUser() === $this) {
-                $skill->setUser(null);
-            }
-        }
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, SubCategory>
-     */
-    public function getSubCategories(): Collection
-    {
-        return $this->subCategories;
-    }
-
-    public function addSubCategory(SubCategory $subCategory): static
-    {
-        if (!$this->subCategories->contains($subCategory)) {
-            $this->subCategories->add($subCategory);
-            $subCategory->addUser($this);
-        }
-
-        return $this;
-    }
-
-    public function removeSubCategory(SubCategory $subCategory): static
-    {
-        if ($this->subCategories->removeElement($subCategory)) {
-            $subCategory->removeUser($this);
-        }
 
         return $this;
     }
