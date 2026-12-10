@@ -16,16 +16,18 @@ class PublicationComments
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(["comments.show"])]
     private ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'publicationComments')]
     private ?Publication $publication = null;
 
     #[ORM\ManyToOne()]
+    #[Groups(["comments.show"])]
     private ?Profil $profil = null;
 
-    #[Groups(["comments.postable"])]
     #[ORM\ManyToOne(targetEntity: self::class, inversedBy: 'publicationComments')]
+    #[Groups(["comments.show", "comments.postable"])]
     private ?self $commentParent = null;
 
     /**
@@ -36,7 +38,7 @@ class PublicationComments
 
     #[ORM\Column(type: Types::TEXT)]
     #[NotBlank()]
-    #[Groups(["comments.postable"])]
+    #[Groups(["comments.postable","comments.show"])]
     private ?string $content = null;
 
     #[ORM\Column]

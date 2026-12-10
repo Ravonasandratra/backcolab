@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route("/api/public/publiction")]
+#[Route("/api/public/publication")]
 final class PublicationController extends AbstractController{
     #[Route(name: "api_publication_listing", methods: ["GET"])]
     public function all(

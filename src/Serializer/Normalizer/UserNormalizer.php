@@ -77,7 +77,7 @@ class UserNormalizer implements NormalizerInterface
                         $media->setPath($this->cache->getBrowserPath("/media/publish/".$media->getPath(), "publication_listing"));
                     }
                     else {
-                        $media->setPath("/media/publish". $media->getPath());
+                        $media->setPath("/media/publish/". $media->getPath());
                     }
                     $media->setPublication(null);
                     $tempsMedia[] = $media;
@@ -106,7 +106,7 @@ class UserNormalizer implements NormalizerInterface
                 $comment->id = $c->getId();
                 $comment->content = $c->getContent();
                 $comment->likeCount = $c->getLikeCount();
-                $comment->parent = $c->getCommentParent();
+                $comment->parent = $c->getCommentParent() ? $c->getCommentParent()->getId() : null;
                 $comment->createdAt = $c->getCreatedAt();
                 $comment->updatedAt = $c->getUpdatedAt();
                 $data[] = $this->normalizer->normalize(

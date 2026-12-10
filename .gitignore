@@ -22,6 +22,7 @@
 
 ###> liip/imagine-bundle ###
 /public/media/cache/
+/public/media/
 ###< liip/imagine-bundle ###
 
 ###> lexik/jwt-authentication-bundle ###

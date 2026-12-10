@@ -41,7 +41,8 @@ final class PublicationController extends AbstractController
         $publication->setLikeCount(0);
         $currentUser->getCategory() ? $publication->setCategory($currentUser->getCategory()) : $publication->setCategory("all");
 
-        $files = $request->files->all()?? [];
+        $files = $request->files->all()["files"]?? [];
+        
         $mediaEntities = [];
         
         if(is_array($files) && count($files) > 0) {
@@ -50,6 +51,7 @@ final class PublicationController extends AbstractController
              * @var UploadedFile $file
              */
             foreach($files as $file) {
+
                 $media = new PublicationMedia();
                 $media->setCreatedAt($now);
                 $media->setFile($file);

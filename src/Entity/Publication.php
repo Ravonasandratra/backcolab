@@ -16,13 +16,14 @@ class Publication
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(type: Types::BIGINT)]
+    #[Groups(["publication.show"])]
     private ?int $id = null;
 
     #[ORM\ManyToOne()]
     private ?Profil $profil = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
-    #[Groups(["publication.postable"])]
+    #[Groups(["publication.postable", "publication.show"])]
     #[Assert\NotBlank()]
     private ?string $content = null;
 
@@ -30,12 +31,15 @@ class Publication
     private ?string $type = null;
 
     #[ORM\Column]
+    #[Groups(["publication.show"])]
     private ?int $likeCount = null;
 
     #[ORM\Column(index: True)]
+    #[Groups(["publication.show"])]
     private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\Column]
+    #[Groups(["publication.show"])]
     private ?\DateTimeImmutable $updatedAt = null;
 
     #[ORM\Column(nullable: true)]
