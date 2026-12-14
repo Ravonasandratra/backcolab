@@ -2,9 +2,12 @@
 
 namespace App\Serializer\Normalizer;
 
+use App\DTO\Notification\NotificationDTO;
+use App\DTO\Notification\SenderNotificationDTO;
 use App\DTO\Publication\CommentDTO;
 use App\DTO\Publication\PublicationDTO;
 use App\DTO\Users\NearUserDTO;
+use App\Entity\Notifications;
 use App\Entity\Publication;
 use App\Entity\PublicationComments;
 use App\Entity\User;
@@ -111,6 +114,38 @@ class UserNormalizer implements NormalizerInterface
                 $comment->updatedAt = $c->getUpdatedAt();
                 $data[] = $this->normalizer->normalize(
                     $comment,
+                    $format,
+                    $context
+                );
+            }
+
+            if($obj instanceof Notifications) {
+                $sender = $obj->getSender();
+                $user = $sender->getUser();
+
+                $dto = new NotificationDTO();
+                $senderDTO = new SenderNotificationDTO();
+
+                $dto->id = $obj->getId();
+                $dto->type = $obj->getType();
+                $dto->title = $obj->getTitle();
+                $dto->message = $obj->getMessage();
+                $dto->target = $obj->getTarget();
+                $dto->targetId = $obj->getTargetId();
+                $dto->data = $obj->getData();
+                $dto->isRead = $obj->isRead();
+                $dto->createdAt = $obj->getCreatedAt();
+                $dto->readAt = $obj->getReadAt();
+
+                $senderDTO->fullName = $user->getFirstname(). " " .$user->getLastname();
+                $senderDTO->senderId = $user->getId();
+                $senderDTO->senderProfilId = $sender->getId();
+                $senderDTO->avatar = $user->getAvatar() ? $this->cache->getBrowserPath("/media/avatar/" . $user->getAvatar(), "avatar"): null;
+
+                $dto->sender = $senderDTO;
+
+                $data[] = $this->normalizer->normalize(
+                    $dto,
                     $format,
                     $context
                 );

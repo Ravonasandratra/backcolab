@@ -30,7 +30,7 @@ class PublicationRepository extends ServiceEntityRepository
         }
         $query->join("pub.profil", "profil")
             ->join("profil.user", "user")
-            ->join("pub.publicationMedia", "media")
+            ->leftJoin("pub.publicationMedia", "media")
             ->addSelect("user.firstname", "user.lastname", "user.id", "media")
             ->orderBy("pub.createdAt", "DESC")
             ->setFirstResult(($page - 1) * $lim)

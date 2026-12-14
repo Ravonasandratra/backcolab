@@ -4,12 +4,14 @@ namespace App\Controller\API\Private\Task;
 
 use App\DTO\Task\NewWorkDTO;
 use App\DTO\Task\StatusWorkDTO;
+use App\Entity\Notifications;
 use App\Entity\Profil;
 use App\Entity\User;
 use App\Entity\Work;
 use App\Repository\WorkRepository;
 use App\Repository\WorkTasksRepository;
 use App\Security\Voter\WorkVoter;
+use App\Service\NotificationService;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -31,7 +33,8 @@ final class WorkController extends AbstractController
     public function new(
         #[MapRequestPayload("json", ["groups" => "work.postable"])]
         NewWorkDTO $newWorkDTO,
-        Profil $profil
+        Profil $profil,
+        NotificationService $notification
     ): JsonResponse
     {
         $work = new Work();
@@ -40,6 +43,8 @@ final class WorkController extends AbstractController
          * @var User $currentUser
          */
         $currentUser = $this->getUser();
+        $currentProfil = $currentUser->getProfil();
+
         $days = "+ $newWorkDTO->days days";
         $title = $newWorkDTO->title;
 
@@ -48,15 +53,25 @@ final class WorkController extends AbstractController
         }
 
         $work->setTitle($title);
-        $work->setClient($currentUser->getProfil());
+        $work->setClient($currentProfil);
         $work->setProvider($profil);
         $work->setCreatedAt(new DateTimeImmutable());
         $work->setEstimatedAt(new DateTimeImmutable($days));
         $work->setValidForClientAt(new DateTimeImmutable());
         $work->setStatus("pending");
-        
+
         $this->entityManager->persist($work);
         $this->entityManager->flush();
+        
+        $notification->setNotification(
+            recipient: $profil,
+            sender: $currentProfil,
+            title: "Création d'un travail",
+            target: "work",
+            targetId: $work->getId(),
+            type: "create_work",
+            message: "vous a soumis une nouvelle demande de travail nécessitant votre confirmation."
+        );
 
         return $this->json($work, 200, [], ["groups" => ["work.show"]]);
     }
@@ -94,8 +109,18 @@ final class WorkController extends AbstractController
 
     #[Route('/{id}/delete', name: 'api_work_delete', methods: ['POST'])]
     #[IsGranted(WorkVoter::REFUSED, subject: "work")]
-    public function delete(Work $work): JsonResponse
+    public function delete(Work $work, NotificationService $notification): JsonResponse
     {
+        $notification->setNotification(
+            recipient: $work->getProvider(),
+            sender: $work->getClient(),
+            title: "Travail refusé et supprimé",
+            target: "work",
+            targetId: $work->getId(),
+            type: "delete_work",
+            message: "vous a refusé d'exécuter votre travail, Contactez le pour plus d'information."
+        );
+
         $this->entityManager->remove($work);
         $this->entityManager->flush();
         return $this->json(["success" => true], 200);
@@ -103,8 +128,17 @@ final class WorkController extends AbstractController
 
     #[Route('/{id}/accept', name: 'api_work_accept', methods: ['POST'])]
     #[IsGranted(WorkVoter::REFUSED, subject: "work")]
-    public function validate(Work $work): JsonResponse
+    public function validate(Work $work, NotificationService $notification): JsonResponse
     {
+        $notification->setNotification(
+            recipient: $work->getProvider(),
+            sender: $work->getClient(),
+            title: "Travail accepté",
+            target: "work",
+            targetId: $work->getId(),
+            type: "accept_work",
+            message: "vous a accepté d'exécuter votre travail, Vous pouvez commencer"
+        );
         $work->setStatus("accepted");
         $this->entityManager->persist($work);
         $this->entityManager->flush();
@@ -113,8 +147,17 @@ final class WorkController extends AbstractController
 
     #[Route('/{id}/refuse', name: 'api_work_refushed', methods: ['POST'])]
     #[IsGranted(WorkVoter::REFUSED, subject: "work")]
-    public function refushed(Work $work): JsonResponse
+    public function refushed(Work $work, NotificationService $notification): JsonResponse
     {
+        $notification->setNotification(
+            recipient: $work->getProvider(),
+            sender: $work->getClient(),
+            title: "Travail refusé",
+            target: "work",
+            targetId: $work->getId(),
+            type: "refuse_work",
+            message: "vous a refusé d'exécuter votre travail, Contactez le pour plus d'information."
+        );
         $work->setStatus("refused");
         $this->entityManager->persist($work);
         $this->entityManager->flush();

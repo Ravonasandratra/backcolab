@@ -106,7 +106,7 @@ final class PublicationController extends AbstractController
         $oldPub->setUpdatedAt($now);
         $oldPub->setContent($newPublication->getContent());
 
-        $files = $request->files->all()?? [];
+        $files = $request->files->all()["files"]?? [];
         $mediaEntities = [];
         
         if(is_array($files) && count($files) > 0) {

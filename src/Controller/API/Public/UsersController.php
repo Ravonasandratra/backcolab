@@ -162,10 +162,11 @@ final class UsersController extends AbstractController
         $user->setIsVerified(false);
         $user->setIsClient(true);
         $user->setLevel(1);
-        $profil->setUser($user);
-        
 
         $entityManager->persist($user);
+        $entityManager->flush();
+
+        $profil->setUser($user);
         $entityManager->persist($profil);
         $entityManager->flush();
         $code = $managerOtp->create($profil);

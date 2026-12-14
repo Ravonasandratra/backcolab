@@ -7,6 +7,7 @@ use App\Entity\PublicationComments;
 use App\Entity\User;
 use App\Repository\PublicationCommentsRepository;
 use App\Security\Voter\PublicationCommentsVoter;
+use App\Service\NotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -30,13 +31,15 @@ final class CommentsController extends AbstractController
         PublicationComments $comment,
         Publication $publication,
         PublicationCommentsRepository $commentRipository,
-        Request $request
+        Request $request,
+        NotificationService $notification
         ): Response
     {
         /**
          * @var User $currentUser
          */
         $currentUser = $this->getUser();
+        $currentProfil = $currentUser->getProfil();
 
         $idParent = json_decode($request->getContent(), true)["parent"] ?? null;
         $now = new \DateTimeImmutable();
@@ -44,7 +47,7 @@ final class CommentsController extends AbstractController
         $comment->setCreatedAt($now);
         $comment->setLikeCount(0);
         $comment->setUpdatedAt($now);
-        $comment->setProfil($currentUser->getProfil());
+        $comment->setProfil($currentProfil);
         $comment->setReplyCount(0);
 
         $commentParent = $idParent ? $commentRipository->findOneBy(["id" => $idParent]) : null;
@@ -53,6 +56,17 @@ final class CommentsController extends AbstractController
         $this->entityManager->persist($comment);
         $this->entityManager->flush();
 
+        if($currentProfil != $publication->getProfil()) {
+            $notification->setNotification(
+            recipient: $publication->getProfil(),
+            sender: $currentProfil,
+            title: "Nouveau commentaire",
+            target: "publication",
+            targetId: $publication->getId(),
+            type: "create_comments",
+            message: " a commenté: ".$comment->getContent()
+        );
+        }
         return $this->json($comment, 200, [], ["groups" => "comments.show"]);
     }
 
